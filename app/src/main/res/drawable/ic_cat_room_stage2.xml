@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder: Stage 2 – Getting Tidier (40%) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="220dp"
+    android:viewportWidth="360"
+    android:viewportHeight="220">
+    <path android:fillColor="#E8D8C4" android:pathData="M0,0h360v220H0z" />
+    <path android:fillColor="#D4C0A8" android:pathData="M0,145h360v75H0z" />
+    <path android:fillColor="#B8A088" android:pathData="M60,120 L300,120 L300,175 L60,175 Z" />
+    <path android:fillColor="#F0E4D0" android:pathData="M60,100 L300,100 L300,122 L60,122 Z" />
+    <!-- window -->
+    <path android:fillColor="#C8DCE8" android:pathData="M240,20 L320,20 L320,90 L240,90 Z" />
+    <path android:fillColor="#A8C4D8" android:pathData="M240,55 L320,55 L320,58 L240,58 Z" />
+    <path android:fillColor="#A8C4D8" android:pathData="M279,20 L282,20 L282,90 L279,90 Z" />
+    <path android:fillColor="#BCA890"
+        android:pathData="M178,95 Q170,85 164,77 Q160,69 167,67 Q174,65 178,73 Q180,77 182,73 Q186,65 193,67 Q200,69 196,77 Q190,85 182,95 Z" />
+    <path android:fillColor="#BCA890"
+        android:pathData="M173,95 Q175,106 180,108 Q185,106 187,95 Z" />
+</vector>

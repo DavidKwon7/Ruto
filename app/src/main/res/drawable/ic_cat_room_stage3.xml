@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder: Stage 3 – Cozy Vibes (60%) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="220dp"
+    android:viewportWidth="360"
+    android:viewportHeight="220">
+    <path android:fillColor="#F2E4CC" android:pathData="M0,0h360v220H0z" />
+    <path android:fillColor="#DCCA9A" android:pathData="M0,148h360v72H0z" />
+    <path android:fillColor="#C8A870" android:pathData="M55,115 Q180,90 305,115 L305,175 L55,175 Z" />
+    <path android:fillColor="#E8C880" android:pathData="M55,105 L305,105 L305,118 L55,118 Z" />
+    <!-- warm lamp glow -->
+    <path android:fillColor="#FFE878" android:pathData="M60,10 L85,10 L85,80 L60,80 Z" />
+    <path android:fillColor="#FFF0A0"
+        android:pathData="M72,10 Q100,30 95,70 Q72,80 50,70 Q44,30 72,10 Z" android:fillAlpha="0.4" />
+    <!-- window -->
+    <path android:fillColor="#C8DCE8" android:pathData="M235,15 L320,15 L320,90 L235,90 Z" />
+    <path android:fillColor="#B8C890"
+        android:pathData="M176,92 Q168,82 162,74 Q158,65 165,63 Q173,61 177,69 Q179,74 181,69 Q185,61 193,63 Q200,65 196,74 Q190,82 182,92 Z" />
+    <path android:fillColor="#B8C890"
+        android:pathData="M172,92 Q174,103 179,106 Q184,103 186,92 Z" />
+</vector>

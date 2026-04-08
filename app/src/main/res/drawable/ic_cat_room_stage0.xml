@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder: Stage 0 – Dim & Messy (0%)
+     Replace this file with the actual illustrated asset. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="220dp"
+    android:viewportWidth="360"
+    android:viewportHeight="220">
+    <!-- background -->
+    <path android:fillColor="#2C2C3A" android:pathData="M0,0h360v220H0z" />
+    <!-- bed silhouette -->
+    <path android:fillColor="#3A3A4A" android:pathData="M60,130 Q180,100 300,130 L300,180 L60,180 Z" />
+    <path android:fillColor="#4A4A5A" android:pathData="M55,128 L305,128 L305,145 L55,145 Z" />
+    <!-- floor -->
+    <path android:fillColor="#1E1E28" android:pathData="M0,175h360v45H0z" />
+    <!-- cat silhouette -->
+    <path android:fillColor="#7A6E5A"
+        android:pathData="M180,118 Q170,108 165,100 Q162,92 168,90 Q175,88 178,96 Q180,100 182,96 Q185,88 192,90 Q198,92 195,100 Q190,108 180,118 Z" />
+    <path android:fillColor="#7A6E5A"
+        android:pathData="M173,118 Q175,128 180,130 Q185,128 187,118 Z" />
+    <!-- label -->
+    <path android:fillColor="#AAAACC"
+        android:pathData="M120,200 Q180,195 240,200" android:strokeColor="#AAAACC"
+        android:strokeWidth="1" />
+</vector>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder: Stage 1 – Clearing Up (20%) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="220dp"
+    android:viewportWidth="360"
+    android:viewportHeight="220">
+    <path android:fillColor="#D4C4B0" android:pathData="M0,0h360v220H0z" />
+    <path android:fillColor="#C0AE9A" android:pathData="M0,140h360v80H0z" />
+    <path android:fillColor="#A89078" android:pathData="M55,128 L305,128 L305,178 L55,178 Z" />
+    <path android:fillColor="#EDE0CE" android:pathData="M55,105 L305,105 L305,130 L55,130 Z" />
+    <path android:fillColor="#C8B89A"
+        android:pathData="M178,100 Q170,90 165,82 Q162,74 168,72 Q175,70 178,78 Q180,82 182,78 Q185,70 192,72 Q198,74 195,82 Q190,90 182,100 Z" />
+    <path android:fillColor="#C8B89A"
+        android:pathData="M173,100 Q175,110 180,112 Q185,110 187,100 Z" />
+</vector>
