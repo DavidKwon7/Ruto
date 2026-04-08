@@ -431,7 +431,7 @@ private fun RoutineListContentPreview(darkTheme: Boolean) {
                 notifyEnabled = true, notifyTime = "07:00:00", timezone = "Asia/Seoul",
                 tags = listOf("건강", "아침")
             ),
-            completedToday = true
+            completedToday = false
         ),
         Item(
             routine = RoutineRead(
