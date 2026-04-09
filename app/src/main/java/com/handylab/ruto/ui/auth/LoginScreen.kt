@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,12 +39,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.handylab.ruto.R
 import com.handylab.ruto.ui.event.UiEvent
+import com.handylab.ruto.ui.theme.Cream100
+import com.handylab.ruto.ui.theme.DarkSurface
+import com.handylab.ruto.ui.theme.DarkWarmBrown
+import com.handylab.ruto.ui.theme.WarmBrown400
+import com.handylab.ruto.ui.theme.WarmBrown500
+import com.handylab.ruto.ui.theme.WarmGrey400
 import kotlinx.coroutines.flow.collectLatest
 
 @SuppressLint("ContextCastToActivity")
@@ -55,6 +65,10 @@ fun LoginScreen(
     val uiState by vm.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val activity = LocalContext.current as? Activity
+    val isDark = isSystemInDarkTheme()
+
+    val bgColor = if (isDark) DarkSurface else Cream100
+    val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
 
     LaunchedEffect(Unit) {
         vm.uiEvent.collectLatest { e ->
@@ -65,7 +79,22 @@ fun LoginScreen(
     val providers = remember(vm) { vm.availableProviders() }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("로그인") }) },
+        containerColor = bgColor,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "로그인",
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 24.sp
+                        ),
+                        color = titleColor
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = bgColor)
+            )
+        },
         snackbarHost = { SnackbarHost(snackbar) }
     ) { pad ->
         Box(
@@ -77,11 +106,15 @@ fun LoginScreen(
                 Modifier
                     .fillMaxWidth()
                     .align(Alignment.Center)
-                    .padding(16.dp),
+                    .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("계정을 선택해 로그인하세요")
-                Spacer(Modifier.height(24.dp))
+                Text(
+                    text = "계정을 선택해 로그인하세요",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (isDark) DarkWarmBrown else WarmBrown400
+                )
+                Spacer(Modifier.height(32.dp))
 
                 providers.forEach { p ->
                     ProviderButton(
@@ -108,7 +141,10 @@ fun LoginScreen(
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.3f))
                 )
-                CircularProgressIndicator(Modifier.align(Alignment.Center))
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center),
+                    color = if (isDark) DarkWarmBrown else WarmBrown400
+                )
             }
         }
     }
@@ -127,7 +163,7 @@ private fun ProviderButton(
             container = Color.White,
             content = Color(0xFF1F1F1F),
             border = BorderStroke(1.dp, Color(0xFFE0E0E0)),
-            icon = painterResource(id = R.drawable.img_google_login) // 벡터/PNG
+            icon = painterResource(id = R.drawable.img_google_login)
         )
 
         "kakao" -> ProviderUi(
@@ -171,7 +207,7 @@ private fun ProviderButton(
                 Icon(
                     painter = iconPainter,
                     contentDescription = null,
-                    tint = Color.Unspecified // 원본 컬러 유지
+                    tint = Color.Unspecified
                 )
             } else {
                 Text(text = label, style = MaterialTheme.typography.titleSmall)

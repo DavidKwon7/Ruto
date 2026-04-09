@@ -3,6 +3,7 @@ package com.handylab.ruto.ui.routine
 import android.os.Build
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +15,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,25 +29,39 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.handylab.ruto.domain.routine.RoutineCadence
 import com.handylab.ruto.ui.event.UiEvent
+import com.handylab.ruto.ui.theme.Cream100
+import com.handylab.ruto.ui.theme.DarkSurface
+import com.handylab.ruto.ui.theme.DarkWarmBrown
+
+import com.handylab.ruto.ui.theme.WarmBrown400
+import com.handylab.ruto.ui.theme.WarmBrown500
+import com.handylab.ruto.ui.theme.WarmGrey200
+import com.handylab.ruto.ui.theme.WarmGrey400
 import com.handylab.ruto.ui.util.DatePickerDialogM3
 import com.handylab.ruto.ui.util.TimePickerDialogM3
 import com.handylab.ruto.ui.util.pad2
@@ -63,6 +80,13 @@ fun RoutineCreateScreen(
 ) {
     val uiState by vm.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val isDark = isSystemInDarkTheme()
+
+    val bgColor = if (isDark) DarkSurface else Cream100
+    val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
+    val accentColor = if (isDark) DarkWarmBrown else WarmBrown500
+    val fieldBorderColor = if (isDark) DarkWarmBrown else WarmBrown400
+    val labelColor = if (isDark) WarmGrey400 else WarmGrey400
 
     LaunchedEffect(uiState.savedId) {
         uiState.savedId?.let {
@@ -74,13 +98,28 @@ fun RoutineCreateScreen(
     LaunchedEffect(Unit) {
         vm.uiEvent.collectLatest { e ->
             if (e is UiEvent.ShowToastMsg)
-                Toast.makeText(
-                    context, e.message, Toast.LENGTH_SHORT
-                ).show()
+                Toast.makeText(context, e.message, Toast.LENGTH_SHORT).show()
         }
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("루틴 등록") }) }) { pad ->
+    Scaffold(
+        containerColor = bgColor,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "루틴 등록",
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 24.sp
+                        ),
+                        color = titleColor
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = bgColor)
+            )
+        }
+    ) { pad ->
         Box(
             Modifier
                 .fillMaxSize()
@@ -90,7 +129,8 @@ fun RoutineCreateScreen(
                 CircularProgressIndicator(
                     Modifier
                         .padding(24.dp)
-                        .align(Alignment.Center)
+                        .align(Alignment.Center),
+                    color = WarmBrown400
                 )
             } else {
                 Column(
@@ -98,11 +138,23 @@ fun RoutineCreateScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp)
                 ) {
+                    val textFieldColors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = accentColor,
+                        unfocusedBorderColor = fieldBorderColor.copy(alpha = 0.5f),
+                        focusedLabelColor = accentColor,
+                        unfocusedLabelColor = labelColor,
+                        cursorColor = accentColor,
+                        focusedTextColor = if (isDark) DarkWarmBrown else WarmBrown500,
+                        unfocusedTextColor = if (isDark) DarkWarmBrown else WarmBrown500,
+                    )
+
                     OutlinedTextField(
                         value = uiState.name,
                         onValueChange = vm::updateName,
                         label = { Text("루틴 명칭") },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = textFieldColors,
+                        shape = RoundedCornerShape(12.dp)
                     )
                     Spacer(Modifier.height(12.dp))
 
@@ -117,7 +169,9 @@ fun RoutineCreateScreen(
                             value = uiState.cadence.name,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("주기") }
+                            label = { Text("주기") },
+                            colors = textFieldColors,
+                            shape = RoundedCornerShape(12.dp)
                         )
                         ExposedDropdownMenu(
                             expanded = expanded,
@@ -131,21 +185,40 @@ fun RoutineCreateScreen(
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    RoutineDateSelectPicker(ui = uiState, vm = vm)
+                    RoutineDateSelectPicker(ui = uiState, vm = vm, textFieldColors = textFieldColors)
                     Spacer(Modifier.height(12.dp))
 
-                    // 알림
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("알림 사용")
-                        Spacer(Modifier.width(8.dp))
-                        Switch(checked = uiState.notifyEnabled, onCheckedChange = vm::toggleNotify)
+                    // 알림 토글
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "알림 사용",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isDark) DarkWarmBrown else WarmBrown500,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = uiState.notifyEnabled,
+                            onCheckedChange = vm::toggleNotify,
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = MaterialTheme.colorScheme.onTertiary,
+                                checkedTrackColor = MaterialTheme.colorScheme.tertiary,
+                                uncheckedThumbColor = Color.White,
+                                uncheckedTrackColor = MaterialTheme.colorScheme.outline,
+                                uncheckedBorderColor = MaterialTheme.colorScheme.outline
+                            )
+                        )
                     }
+
                     if (uiState.notifyEnabled) {
                         val (initHour, initMinute) = remember(uiState.notifyTime) {
                             parseHHmm(uiState.notifyTime)
                         }
                         var showPicker by remember { mutableStateOf(false) }
 
+                        Spacer(Modifier.height(8.dp))
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -153,20 +226,32 @@ fun RoutineCreateScreen(
                         ) {
                             OutlinedTextField(
                                 value = uiState.notifyTime.orEmpty(),
-                                onValueChange = {}, // 사용자가 직접 수정하지 않음
+                                onValueChange = {},
                                 readOnly = true,
                                 label = { Text("알림 시각(HH:mm)") },
                                 modifier = Modifier.weight(1f),
+                                colors = textFieldColors,
+                                shape = RoundedCornerShape(12.dp),
                                 trailingIcon = {
                                     IconButton(onClick = { showPicker = true }) {
                                         Icon(
                                             imageVector = Icons.Default.DateRange,
-                                            contentDescription = "시간 선택"
+                                            contentDescription = "시간 선택",
+                                            tint = if (isDark) DarkWarmBrown else WarmBrown400
                                         )
                                     }
                                 }
                             )
-                            Button(onClick = { showPicker = true }) { Text("시간 선택") }
+                            Button(
+                                onClick = { showPicker = true },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.tertiary,
+                                    contentColor = MaterialTheme.colorScheme.onTertiary
+                                ),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("시간 선택")
+                            }
                         }
 
                         if (showPicker) {
@@ -181,55 +266,23 @@ fun RoutineCreateScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-
-                    // TODO 태그 (프로젝트의 Chip/선택 UI로 대체)
-                    /*Text("태그: ${ui.tags.joinToString()}")
-                    Row {
-                        // Button(onClick = { vm.updateTags((ui.tags + "건강").distinct()) }) { Text("#건강") }
-                        Button(
-                            onClick = {
-                                vm.updateTags((ui.tags + RoutineTag.Fixed(FixedTag.HEALTH)).distinct())
-                            }
-                        ) { Text("#건강") }
-                        Spacer(Modifier.width(8.dp))
-                        Button(
-                            onClick = {
-                                vm.updateTags((ui.tags + RoutineTag.Fixed(FixedTag.SELF_IMPROVEMENT)).distinct())
-                            }
-                        ) { Text("#자기개발") }
-
-                        Spacer(Modifier.width(8.dp))
-                        Button(
-                            onClick = {
-                                vm.updateTags((ui.tags + RoutineTag.Fixed(FixedTag.HOUSEHOLD)).distinct())
-                            }
-                        ) { Text("#집안일") }
-                    }
-
-                    var custom by remember { mutableStateOf("") }
-                    OutlinedTextField(
-                        value = custom,
-                        onValueChange = { custom = it },
-                        label = { Text("커스텀 태그") }
-                    )
-                    Button(
-                        onClick = {
-                            val t = custom.trim()
-                            if (t.isNotEmpty()) {
-                                vm.updateTags((ui.tags + RoutineTag.Custom(t)).distinct())
-                                custom = ""
-                            }
-                        }
-                    ) { Text("추가") }*/
 
                     Spacer(Modifier.height(20.dp))
 
                     Button(
                         enabled = !uiState.loading,
                         onClick = vm::submit,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text(if (uiState.loading) "저장 중..." else "저장") }
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isDark) DarkWarmBrown else WarmBrown500,
+                            contentColor = Color.White,
+                            disabledContainerColor = WarmGrey200,
+                            disabledContentColor = WarmGrey400
+                        )
+                    ) {
+                        Text(if (uiState.loading) "저장 중..." else "저장")
+                    }
 
                     uiState.error?.let {
                         Spacer(Modifier.height(8.dp))
@@ -246,7 +299,8 @@ fun RoutineCreateScreen(
 @Composable
 fun RoutineDateSelectPicker(
     ui: RoutineFormState,
-    vm: RoutineCreateViewModel
+    vm: RoutineCreateViewModel,
+    textFieldColors: androidx.compose.material3.TextFieldColors = OutlinedTextFieldDefaults.colors()
 ) {
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
@@ -254,31 +308,45 @@ fun RoutineDateSelectPicker(
     val startInitialMillis = remember(ui.startDate) { ui.startDate.toEpochMillis() }
     val endInitialMillis = remember(ui.endDate) { ui.endDate.toEpochMillis() }
 
+    val isDark = isSystemInDarkTheme()
+
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         OutlinedTextField(
             value = ui.startDate.toString(),
-            onValueChange = {}, // 수동 입력 막기
+            onValueChange = {},
             readOnly = true,
             label = { Text("시작일(YYYY-MM-DD)") },
             modifier = Modifier.weight(1f),
+            colors = textFieldColors,
+            shape = RoundedCornerShape(12.dp),
             trailingIcon = {
                 IconButton(onClick = { showStartPicker = true }) {
-                    Icon(Icons.Default.DateRange, contentDescription = "시작일 선택")
+                    Icon(
+                        Icons.Default.DateRange,
+                        contentDescription = "시작일 선택",
+                        tint = if (isDark) DarkWarmBrown else WarmBrown400
+                    )
                 }
             }
         )
         OutlinedTextField(
             value = ui.endDate.toString(),
-            onValueChange = {}, // 수동 입력 막기
+            onValueChange = {},
             readOnly = true,
             label = { Text("종료일(YYYY-MM-DD)") },
             modifier = Modifier.weight(1f),
+            colors = textFieldColors,
+            shape = RoundedCornerShape(12.dp),
             trailingIcon = {
                 IconButton(onClick = { showEndPicker = true }) {
-                    Icon(Icons.Default.DateRange, contentDescription = "종료일 선택")
+                    Icon(
+                        Icons.Default.DateRange,
+                        contentDescription = "종료일 선택",
+                        tint = if (isDark) DarkWarmBrown else WarmBrown400
+                    )
                 }
             }
         )

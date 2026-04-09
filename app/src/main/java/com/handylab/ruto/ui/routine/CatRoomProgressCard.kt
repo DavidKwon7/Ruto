@@ -106,8 +106,8 @@ fun CatRoomProgressCard(
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(50)),
-                color = Color(0xFFB8C8D8),
-                trackColor = Color(0x55FFFFFF),
+                color = MaterialTheme.colorScheme.tertiary,
+                trackColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.33f),
                 strokeCap = StrokeCap.Round,
             )
             Spacer(Modifier.height(5.dp))

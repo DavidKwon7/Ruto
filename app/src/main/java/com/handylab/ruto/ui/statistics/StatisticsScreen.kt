@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,28 +27,39 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.times
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.handylab.ruto.domain.routine.HeatmapDay
+import com.handylab.ruto.ui.theme.Cream100
+import com.handylab.ruto.ui.theme.Cream200
+import com.handylab.ruto.ui.theme.DarkCardSurface
+import com.handylab.ruto.ui.theme.DarkSurface
+import com.handylab.ruto.ui.theme.DarkWarmBrown
+
+import com.handylab.ruto.ui.theme.WarmBrown400
+import com.handylab.ruto.ui.theme.WarmBrown500
+import com.handylab.ruto.ui.theme.WarmGrey200
+import com.handylab.ruto.ui.theme.WarmGrey400
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -61,17 +73,52 @@ fun StatisticsScreen(
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val tz = remember { ZoneId.systemDefault().id }
+    val isDark = isSystemInDarkTheme()
+
+    val bgColor = if (isDark) DarkSurface else Cream100
+    val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
+    val dividerColor = if (isDark) Color(0xFF3A3228) else WarmGrey200
 
     LaunchedEffect(month, tz) {
         vm.startObserving(month, tz)
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("월간 완료 현황 ($month)") }) }
+        containerColor = bgColor,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "월간 완료 현황 ($month)",
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 24.sp
+                        ),
+                        color = titleColor
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = bgColor
+                )
+            )
+        }
     ) { pad ->
         when {
-            ui.loading -> CircularProgressIndicator(Modifier.padding(24.dp))
-            ui.error != null -> Text("에러: ${ui.error}", modifier = Modifier.padding(24.dp))
+            ui.loading -> Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(pad),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = WarmBrown400)
+            }
+
+            ui.error != null -> Text(
+                "에러: ${ui.error}",
+                modifier = Modifier.padding(pad).padding(24.dp),
+                color = MaterialTheme.colorScheme.error
+            )
+
             else -> {
                 val listState = rememberLazyListState()
                 LazyColumn(
@@ -84,16 +131,13 @@ fun StatisticsScreen(
                     item(key = "heatmap") {
                         HeatmapGrid(
                             heatmap = ui.heatmap,
+                            isDark = isDark,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 140.dp, max = 240.dp)
                         )
                         Spacer(Modifier.height(12.dp))
-                        HorizontalDivider(
-                            Modifier,
-                            DividerDefaults.Thickness,
-                            color = colorScheme.outlineVariant
-                        )
+                        HorizontalDivider(color = dividerColor)
                         Spacer(Modifier.height(8.dp))
                     }
 
@@ -104,7 +148,9 @@ fun StatisticsScreen(
                         RoutineRowItem(
                             title = rd.name.ifBlank { "제목 없음" },
                             monthDays = ui.heatmap.size,
-                            days = rd.days
+                            days = rd.days,
+                            isDark = isDark,
+                            dividerColor = dividerColor
                         )
                     }
 
@@ -118,6 +164,7 @@ fun StatisticsScreen(
 @Composable
 private fun HeatmapGrid(
     heatmap: List<HeatmapDay>,
+    isDark: Boolean,
     modifier: Modifier = Modifier
 ) {
     val columns = 7
@@ -136,7 +183,7 @@ private fun HeatmapGrid(
         userScrollEnabled = false
     ) {
         items(heatmap.size) { idx ->
-            DayBox(heatmap[idx])
+            DayBox(heatmap[idx], isDark = isDark)
         }
         val remain = maxOf(rows * columns - heatmap.size, 0)
         if (remain > 0) {
@@ -146,9 +193,12 @@ private fun HeatmapGrid(
 }
 
 @Composable
-private fun DayBox(day: HeatmapDay) {
-    val colorScheme = colorScheme
-    val fill = colorForPercent(day.safePercent, colorScheme)
+private fun DayBox(day: HeatmapDay, isDark: Boolean) {
+    val emptyBg = if (isDark) DarkCardSurface else Cream200
+    val tertiary = MaterialTheme.colorScheme.tertiary
+    val fill = heatmapColorForPercent(day.safePercent, baseColor = tertiary, emptyColor = emptyBg)
+    val textColor = if (isDark) WarmGrey400 else WarmBrown400
+
     Column(
         modifier = Modifier
             .size(40.dp)
@@ -159,7 +209,7 @@ private fun DayBox(day: HeatmapDay) {
             text = day.date.takeLast(2),
             style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Center,
-            color = colorScheme.onSurface,
+            color = textColor,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(2.dp))
@@ -167,7 +217,7 @@ private fun DayBox(day: HeatmapDay) {
             text = "${day.safePercent}%",
             style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Center,
-            color = colorScheme.onSurface,
+            color = textColor,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -177,13 +227,22 @@ private fun DayBox(day: HeatmapDay) {
 private fun RoutineRowItem(
     title: String,
     monthDays: Int,
-    days: List<Int>
+    days: List<Int>,
+    isDark: Boolean,
+    dividerColor: Color
 ) {
+    val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
+    val completedDotColor = MaterialTheme.colorScheme.tertiary
+    val emptyDotColor = if (isDark) DarkCardSurface else WarmGrey200
+
     Column(Modifier.fillMaxWidth()) {
-        Text(title, style = MaterialTheme.typography.titleSmall, color = colorScheme.onSurface)
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            color = titleColor
+        )
         Spacer(Modifier.height(6.dp))
 
-        // 일자 칸이 화면보다 길 수 있으니 가로 스크롤
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -195,36 +254,24 @@ private fun RoutineRowItem(
                     Modifier
                         .size(12.dp)
                         .background(
-                            if (v == 1) colorScheme.primaryContainer else colorScheme.surfaceVariant,
+                            if (v == 1) completedDotColor else emptyDotColor,
                             shape = CircleShape
                         )
                 )
             }
         }
         Spacer(Modifier.height(12.dp))
-        HorizontalDivider(
-            Modifier,
-            DividerDefaults.Thickness,
-            color = colorScheme.outlineVariant
-        )
+        HorizontalDivider(color = dividerColor)
         Spacer(Modifier.height(8.dp))
     }
 }
 
-private fun colorForPercent(p: Int, colorScheme: ColorScheme): Color {
-    val primaryContainer = colorScheme.primaryContainer
-    val variants = listOf(
-        primaryContainer.copy(alpha = 0.35f),
-        primaryContainer.copy(alpha = 0.55f),
-        primaryContainer.copy(alpha = 0.75f),
-        primaryContainer
-    )
-
+private fun heatmapColorForPercent(p: Int, baseColor: Color, emptyColor: Color): Color {
     return when {
-        p >= 80 -> variants[3]
-        p >= 50 -> variants[2]
-        p >= 20 -> variants[1]
-        p > 0 -> variants[0]
-        else -> colorScheme.surfaceVariant
+        p >= 80 -> baseColor
+        p >= 50 -> baseColor.copy(alpha = 0.75f)
+        p >= 20 -> baseColor.copy(alpha = 0.55f)
+        p > 0 -> baseColor.copy(alpha = 0.35f)
+        else -> emptyColor
     }
 }

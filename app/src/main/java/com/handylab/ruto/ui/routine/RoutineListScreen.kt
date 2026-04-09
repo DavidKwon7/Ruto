@@ -60,8 +60,7 @@ import com.handylab.ruto.ui.theme.Cream200
 import com.handylab.ruto.ui.theme.DarkCardSurface
 import com.handylab.ruto.ui.theme.DarkSurface
 import com.handylab.ruto.ui.theme.DarkWarmBrown
-import com.handylab.ruto.ui.theme.LightBlueGrey
-import com.handylab.ruto.ui.theme.LightBlueGreyContainer
+
 import com.handylab.ruto.ui.theme.RutoTheme
 import com.handylab.ruto.ui.theme.WarmBrown400
 import com.handylab.ruto.ui.theme.WarmBrown500
@@ -118,8 +117,8 @@ fun RoutineListScreen(
             FloatingActionButton(
                 onClick = { navController.navigate("tab/routineCreate") },
                 shape = CircleShape,
-                containerColor = LightBlueGrey,
-                contentColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary,
                 modifier = Modifier.shadow(6.dp, CircleShape)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "루틴 생성")
@@ -239,7 +238,7 @@ fun RoutineCard(
         isDark -> DarkCardSurface
         else -> Color(0xFFFAF5EE)
     }
-    val accentColor = if (isDark) LightBlueGrey else LightBlueGrey
+    val accentColor = MaterialTheme.colorScheme.tertiary
     val titleColor = when {
         completed && isDark -> Color(0xFF9ECFA0)
         completed && !isDark -> Color(0xFF4A7A4C)

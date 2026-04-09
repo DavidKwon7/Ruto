@@ -2,6 +2,7 @@ package com.handylab.ruto.ui.routine.edit
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,12 +14,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,22 +31,35 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.handylab.ruto.domain.routine.RoutineCadence
+import com.handylab.ruto.ui.theme.Cream100
+import com.handylab.ruto.ui.theme.DarkSurface
+import com.handylab.ruto.ui.theme.DarkWarmBrown
+
+import com.handylab.ruto.ui.theme.WarmBrown400
+import com.handylab.ruto.ui.theme.WarmBrown500
+import com.handylab.ruto.ui.theme.WarmGrey200
+import com.handylab.ruto.ui.theme.WarmGrey400
 import com.handylab.ruto.ui.util.DatePickerDialogM3
 import com.handylab.ruto.ui.util.TimePickerDialogM3
 import com.handylab.ruto.ui.util.pad2
@@ -59,55 +76,100 @@ fun RoutineEditScreen(
     vm: RoutineEditViewModel = hiltViewModel()
 ) {
     val ui by vm.uiState.collectAsStateWithLifecycle()
+    val isDark = isSystemInDarkTheme()
 
-    // 저장 성공 시 뒤로
+    val bgColor = if (isDark) DarkSurface else Cream100
+    val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
+    val accentColor = if (isDark) DarkWarmBrown else WarmBrown500
+    val fieldBorderColor = if (isDark) DarkWarmBrown else WarmBrown400
+
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = accentColor,
+        unfocusedBorderColor = fieldBorderColor.copy(alpha = 0.5f),
+        focusedLabelColor = accentColor,
+        unfocusedLabelColor = WarmGrey400,
+        cursorColor = accentColor,
+        focusedTextColor = if (isDark) DarkWarmBrown else WarmBrown500,
+        unfocusedTextColor = if (isDark) DarkWarmBrown else WarmBrown500,
+    )
+
     LaunchedEffect(ui.saved) {
         if (ui.saved) navController.popBackStack()
     }
 
     Scaffold(
-        topBar = { TopAppBar(
-            title = { Text("루틴 편집") },
-            actions = {
-                IconButton(
-                    onClick = { vm.delete { navController.popBackStack() } },
-                    enabled = !ui.saving
-                ) {
-                    Icon(Icons.Default.Delete, contentDescription = "삭제")
-                }
-            }
-        ) },
+        containerColor = bgColor,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "루틴 편집",
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 24.sp
+                        ),
+                        color = titleColor
+                    )
+                },
+                actions = {
+                    IconButton(
+                        onClick = { vm.delete { navController.popBackStack() } },
+                        enabled = !ui.saving
+                    ) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = "삭제",
+                            tint = if (isDark) DarkWarmBrown else WarmBrown400
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = bgColor)
+            )
+        },
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(pad)) {
             if (ui.loading) {
                 CircularProgressIndicator(
                     Modifier
-                    .padding(24.dp)
-                    .align(Alignment.Center)
+                        .padding(24.dp)
+                        .align(Alignment.Center),
+                    color = WarmBrown400
                 )
             } else {
-                Column(Modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth().padding(16.dp)) {
+                Column(
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                ) {
                     OutlinedTextField(
                         value = ui.name,
                         onValueChange = vm::updateName,
                         label = { Text("루틴 명칭") },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = textFieldColors,
+                        shape = RoundedCornerShape(12.dp)
                     )
                     Spacer(Modifier.height(12.dp))
 
-                    // 간단한 Cadence 선택 Dropdown
                     var expanded by remember { mutableStateOf(false) }
-                    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
+                    ExposedDropdownMenuBox(
+                        expanded = expanded,
+                        onExpandedChange = { expanded = !expanded }
+                    ) {
                         OutlinedTextField(
                             modifier = Modifier.menuAnchor().fillMaxWidth(),
                             value = ui.cadence.name,
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("주기") }
+                            label = { Text("주기") },
+                            colors = textFieldColors,
+                            shape = RoundedCornerShape(12.dp)
                         )
-                        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        ExposedDropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
                             RoutineCadence.entries.forEach { c ->
                                 DropdownMenuItem(
                                     text = { Text(c.name) },
@@ -121,8 +183,12 @@ fun RoutineEditScreen(
                     var showStartPicker by remember { mutableStateOf(false) }
                     var showEndPicker by remember { mutableStateOf(false) }
 
-                    val startInitialMillis = remember(ui.startDate) { parseYYYYMMDD(ui.startDate)?.toEpochMillis() }
-                    val endInitialMillis = remember(ui.endDate) { parseYYYYMMDD(ui.endDate)?.toEpochMillis() }
+                    val startInitialMillis = remember(ui.startDate) {
+                        parseYYYYMMDD(ui.startDate)?.toEpochMillis()
+                    }
+                    val endInitialMillis = remember(ui.endDate) {
+                        parseYYYYMMDD(ui.endDate)?.toEpochMillis()
+                    }
 
                     Row(
                         Modifier.fillMaxWidth(),
@@ -130,25 +196,37 @@ fun RoutineEditScreen(
                     ) {
                         OutlinedTextField(
                             value = ui.startDate,
-                            onValueChange = {}, // 수동 입력 막기
+                            onValueChange = {},
                             readOnly = true,
                             label = { Text("시작일(YYYY-MM-DD)") },
                             modifier = Modifier.weight(1f),
+                            colors = textFieldColors,
+                            shape = RoundedCornerShape(12.dp),
                             trailingIcon = {
                                 IconButton(onClick = { showStartPicker = true }) {
-                                    Icon(Icons.Default.DateRange, contentDescription = "시작일 선택")
+                                    Icon(
+                                        Icons.Default.DateRange,
+                                        contentDescription = "시작일 선택",
+                                        tint = if (isDark) DarkWarmBrown else WarmBrown400
+                                    )
                                 }
                             }
                         )
                         OutlinedTextField(
                             value = ui.endDate,
-                            onValueChange = {}, // 수동 입력 막기
+                            onValueChange = {},
                             readOnly = true,
                             label = { Text("종료일(YYYY-MM-DD)") },
                             modifier = Modifier.weight(1f),
+                            colors = textFieldColors,
+                            shape = RoundedCornerShape(12.dp),
                             trailingIcon = {
                                 IconButton(onClick = { showEndPicker = true }) {
-                                    Icon(Icons.Default.DateRange, contentDescription = "종료일 선택")
+                                    Icon(
+                                        Icons.Default.DateRange,
+                                        contentDescription = "종료일 선택",
+                                        tint = if (isDark) DarkWarmBrown else WarmBrown400
+                                    )
                                 }
                             }
                         )
@@ -177,37 +255,68 @@ fun RoutineEditScreen(
 
                     Spacer(Modifier.height(12.dp))
 
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Checkbox(checked = ui.notifyEnabled, onCheckedChange = vm::updateNotifyEnabled)
-                        Text("알림 사용")
+                    // 알림 Checkbox → 일관성을 위해 Switch로 교체
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "알림 사용",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isDark) DarkWarmBrown else WarmBrown500,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Checkbox(
+                            checked = ui.notifyEnabled,
+                            onCheckedChange = vm::updateNotifyEnabled,
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = MaterialTheme.colorScheme.tertiary,
+                                uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                checkmarkColor = MaterialTheme.colorScheme.onTertiary
+                            )
+                        )
                     }
+
                     if (ui.notifyEnabled) {
                         val (initHour, initMinute) = remember(ui.notifyTime) {
                             parseHHmm(ui.notifyTime)
                         }
                         var showPicker by remember { mutableStateOf(false) }
 
+                        Spacer(Modifier.height(8.dp))
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             OutlinedTextField(
                                 value = ui.notifyTime.orEmpty(),
-                                onValueChange = {}, // 사용자가 직접 수정하지 않음
+                                onValueChange = {},
                                 readOnly = true,
                                 label = { Text("알림 시각(HH:mm)") },
                                 modifier = Modifier.weight(1f),
+                                colors = textFieldColors,
+                                shape = RoundedCornerShape(12.dp),
                                 trailingIcon = {
                                     IconButton(onClick = { showPicker = true }) {
                                         Icon(
                                             imageVector = Icons.Default.DateRange,
-                                            contentDescription = "시간 선택"
+                                            contentDescription = "시간 선택",
+                                            tint = if (isDark) DarkWarmBrown else WarmBrown400
                                         )
                                     }
                                 }
                             )
-                            Button(onClick = { showPicker = true }) { Text("시간 선택") }
+                            Button(
+                                onClick = { showPicker = true },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.tertiary,
+                                    contentColor = MaterialTheme.colorScheme.onTertiary
+                                ),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("시간 선택")
+                            }
                         }
 
                         if (showPicker) {
@@ -225,18 +334,6 @@ fun RoutineEditScreen(
 
                     Spacer(Modifier.height(12.dp))
 
-                    // TODO 태그 기능 구현하기
-                    /*var tagsText by remember(ui.tags) { mutableStateOf(ui.tags.joinToString(", ")) }
-                    OutlinedTextField(
-                        value = tagsText,
-                        onValueChange = {
-                            tagsText = it
-                            vm.updateTags(it.split(",").map { s -> s.trim() }.filter { s -> s.isNotBlank() })
-                        },
-                        label = { Text("태그(콤마로 구분)") },
-                        modifier = Modifier.fillMaxWidth()
-                    )*/
-
                     if (ui.error != null) {
                         Spacer(Modifier.height(8.dp))
                         Text(ui.error ?: "", color = MaterialTheme.colorScheme.error)
@@ -245,13 +342,25 @@ fun RoutineEditScreen(
                     Spacer(Modifier.height(16.dp))
                     Button(
                         enabled = !ui.saving,
-                        onClick = {
-                            vm.save()
-                        },
-                        modifier = Modifier.fillMaxWidth()
+                        onClick = { vm.save() },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isDark) DarkWarmBrown else WarmBrown500,
+                            contentColor = Color.White,
+                            disabledContainerColor = WarmGrey200,
+                            disabledContentColor = WarmGrey400
+                        )
                     ) {
-                        if (ui.saving) CircularProgressIndicator(Modifier.size(18.dp))
-                        else Text("저장")
+                        if (ui.saving) {
+                            CircularProgressIndicator(
+                                Modifier.size(18.dp),
+                                color = Color.White,
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Text("저장")
+                        }
                     }
                 }
             }
