@@ -5,8 +5,8 @@ import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.handylab.ruto.data.sync.CompleteQueue
 import com.handylab.ruto.domain.routine.RoutineRead
+import com.handylab.ruto.domain.routine.usecase.EnqueueCompleteUseCase
 import com.handylab.ruto.domain.routine.usecase.ObserveRoutineListUseCase
 import com.handylab.ruto.domain.routine.usecase.ObserveTodayCompletionIdsUseCase
 import com.handylab.ruto.domain.routine.usecase.RefreshRoutinesUseCase
@@ -43,7 +43,7 @@ class RoutineListViewModel @Inject constructor(
     observeTodayCompletionIdsUseCase: ObserveTodayCompletionIdsUseCase,
     private val refreshRoutinesUseCase: RefreshRoutinesUseCase,
     private val setRoutineCompletionUseCase: SetRoutineCompletionUseCase,
-    private val queue: CompleteQueue
+    private val enqueueCompleteUseCase: EnqueueCompleteUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RoutineListUiState(loading = true))
     val uiState: StateFlow<RoutineListUiState> = _uiState.asStateFlow()
@@ -91,7 +91,7 @@ class RoutineListViewModel @Inject constructor(
 
         if (toCompleted) {
             viewModelScope.launch {
-                queue.enqueue(routineId = r.id, completedAt = Instant.now())
+                enqueueCompleteUseCase(routineId = r.id, completedAt = Instant.now())
             }
         }
     }

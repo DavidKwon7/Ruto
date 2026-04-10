@@ -27,8 +27,8 @@ class ProfileEditViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ProfileUiState(loading = true))
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
-    // 새로 선택한 아바타 uri (서버엔 아직 업로드 안 된 상태)
-    private var pendingAvatarUri: Uri? = null
+    // 새로 선택한 아바타 uri 문자열 (서버엔 아직 업로드 안 된 상태)
+    private var pendingAvatarUriString: String? = null
 
     private var originalNickname: String = DEFAULT_NICKNAME
     private var originalAvatarUrl: String? = null
@@ -44,7 +44,7 @@ class ProfileEditViewModel @Inject constructor(
                 .onSuccess { profile ->
                     originalNickname = profile.nickname
                     originalAvatarUrl = profile.avatarUrl
-                    pendingAvatarUri = null
+                    pendingAvatarUriString = null
 
                     _uiState.value = ProfileUiState(
                         loading = false,
@@ -73,8 +73,9 @@ class ProfileEditViewModel @Inject constructor(
     }
 
     fun onAvatarSelected(uri: Uri) {
-        pendingAvatarUri = uri
-        _uiState.update { it.copy(avatarUrl = uri.toString(), error = null) }
+        val uriString = uri.toString()
+        pendingAvatarUriString = uriString
+        _uiState.update { it.copy(avatarUrl = uriString, error = null) }
     }
 
     fun onSave() {
@@ -88,9 +89,9 @@ class ProfileEditViewModel @Inject constructor(
                 var latestProfile = loadProfileUseCase()
 
                 // 아바타가 변경된 경우
-                pendingAvatarUri?.let { uri ->
-                    latestProfile = updateAvatarUseCase(uri)
-                    pendingAvatarUri = null
+                pendingAvatarUriString?.let { uriString ->
+                    latestProfile = updateAvatarUseCase(uriString)
+                    pendingAvatarUriString = null
                 }
 
                 // 닉네임이 변경된 경우

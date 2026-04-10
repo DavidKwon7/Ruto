@@ -1,6 +1,7 @@
 package com.handylab.ruto.domain.routine
 
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import java.time.LocalDate
 
 interface RoutineRepository {
@@ -23,4 +24,5 @@ interface RoutineRepository {
     suspend fun updateRoutine(request: RoutineUpdateRequest): Result<Boolean>
     suspend fun deleteRoutine(id: String): Result<Boolean>
     suspend fun setCompletionLocal(routineId: String, completed: Boolean)
+    suspend fun enqueueComplete(routineId: String, completedAt: Instant)
 }

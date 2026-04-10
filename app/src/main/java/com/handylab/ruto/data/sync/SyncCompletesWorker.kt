@@ -1,7 +1,6 @@
 package com.handylab.ruto.data.sync
 
 import android.content.Context
-import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.handylab.ruto.data.local.complete.PendingCompleteDao
@@ -28,7 +27,7 @@ class SyncCompletesWorker(
                 opId = pendingComplete.opId
             ) }
             val resp = api.completeRoutinesBatch(payload)
-            logger.d("SyncCompletesWorker", "resp: ok=${resp.ok}, code=${resp.processed}, body=${resp.ok}")
+            logger.d("SyncCompletesWorker", "resp: ok=${resp.ok}, processed=${resp.processed}")
 
             if (resp.ok) {
                 dao.deleteByOpIds(batch.map { it.opId })
@@ -37,7 +36,7 @@ class SyncCompletesWorker(
                 Result.retry()
             }
         }.getOrElse { e ->
-            Log.e("SyncCompletesWorker", "error", e)
+            logger.e("SyncCompletesWorker", "error", e)
             Result.retry()
         }
     }

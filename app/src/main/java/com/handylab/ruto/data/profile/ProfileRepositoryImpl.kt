@@ -99,9 +99,10 @@ class ProfileRepositoryImpl @Inject constructor(
         return row.toDomain(avatarUrl)
     }
 
-    override suspend fun updateAvatar(avatarUri: Uri): UserProfile {
+    override suspend fun updateAvatar(avatarUriString: String): UserProfile {
         val userId = currentUserId()
         val path = avatarPath(userId)
+        val avatarUri = Uri.parse(avatarUriString)
 
         val bytes = withContext(Dispatchers.IO) {
             context.contentResolver.openInputStream(avatarUri)?.use { input ->

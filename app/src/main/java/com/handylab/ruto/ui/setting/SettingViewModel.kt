@@ -13,6 +13,8 @@ import com.handylab.ruto.ui.event.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -68,7 +70,7 @@ class SettingViewModel @Inject constructor(
     val profileUi: StateFlow<ProfileUiState> = _profileUi.asStateFlow()
 
     private val _uiEvent = MutableSharedFlow<UiEvent>()
-    val uiEvent: MutableSharedFlow<UiEvent> = _uiEvent
+    val uiEvent: SharedFlow<UiEvent> = _uiEvent.asSharedFlow()
 
     val themeMode: StateFlow<ThemeMode> = settingRepository.themeMode
         .stateIn(

@@ -194,9 +194,10 @@ class ProfileEditViewModelTest {
     fun `onSave - 아바타 선택 시 UpdateAvatarUseCase가 호출된다`() = runTest {
         coEvery { loadProfileUseCase() } returns sampleProfile
         val avatarUpdatedProfile = sampleProfile.copy(avatarUrl = "https://new.url/avatar.jpg", avatarVersion = 3)
+        val uriString = "content://media/pick/1"
         val uri = mockk<Uri>()
-        every { uri.toString() } returns "content://media/pick/1"
-        coEvery { updateAvatarUseCase(uri) } returns avatarUpdatedProfile
+        every { uri.toString() } returns uriString
+        coEvery { updateAvatarUseCase(uriString) } returns avatarUpdatedProfile
 
         val vm = createViewModel()
         advanceUntilIdle()
@@ -204,17 +205,18 @@ class ProfileEditViewModelTest {
         vm.onSave()
         advanceUntilIdle()
 
-        coVerify(exactly = 1) { updateAvatarUseCase(uri) }
+        coVerify(exactly = 1) { updateAvatarUseCase(uriString) }
     }
 
     @Test
     fun `onSave - 아바타 업로드 후 닉네임도 다르면 둘 다 업데이트된다`() = runTest {
         coEvery { loadProfileUseCase() } returns sampleProfile
+        val uriString = "content://media/pick/2"
         val uri = mockk<Uri>()
-        every { uri.toString() } returns "content://media/pick/2"
+        every { uri.toString() } returns uriString
         val afterAvatarProfile = sampleProfile.copy(avatarUrl = "https://new.url/a.jpg", avatarVersion = 3)
         val finalProfile = afterAvatarProfile.copy(nickname = "변경닉네임")
-        coEvery { updateAvatarUseCase(uri) } returns afterAvatarProfile
+        coEvery { updateAvatarUseCase(uriString) } returns afterAvatarProfile
         coEvery { updateNicknameUseCase("변경닉네임") } returns finalProfile
 
         val vm = createViewModel()
@@ -224,7 +226,7 @@ class ProfileEditViewModelTest {
         vm.onSave()
         advanceUntilIdle()
 
-        coVerify(exactly = 1) { updateAvatarUseCase(uri) }
+        coVerify(exactly = 1) { updateAvatarUseCase(uriString) }
         coVerify(exactly = 1) { updateNicknameUseCase("변경닉네임") }
         assertEquals("변경닉네임", vm.uiState.value.nickname)
     }
