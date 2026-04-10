@@ -1,6 +1,5 @@
 package com.handylab.ruto.ui.setting
 
-import android.net.Uri
 import android.os.Build
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel

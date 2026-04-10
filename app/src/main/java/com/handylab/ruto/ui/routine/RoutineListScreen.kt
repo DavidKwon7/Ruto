@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import com.handylab.ruto.R
 import com.handylab.ruto.domain.routine.RoutineCadence
 import com.handylab.ruto.domain.routine.RoutineRead
@@ -60,7 +59,6 @@ import com.handylab.ruto.ui.theme.Cream200
 import com.handylab.ruto.ui.theme.DarkCardSurface
 import com.handylab.ruto.ui.theme.DarkSurface
 import com.handylab.ruto.ui.theme.DarkWarmBrown
-
 import com.handylab.ruto.ui.theme.RutoTheme
 import com.handylab.ruto.ui.theme.WarmBrown400
 import com.handylab.ruto.ui.theme.WarmBrown500

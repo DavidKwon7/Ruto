@@ -40,7 +40,6 @@ import com.handylab.ruto.ui.theme.Cream100
 import com.handylab.ruto.ui.theme.DarkCardSurface
 import com.handylab.ruto.ui.theme.DarkSurface
 import com.handylab.ruto.ui.theme.DarkWarmBrown
-import com.handylab.ruto.ui.theme.LightBlueGrey
 import com.handylab.ruto.ui.theme.WarmBrown500
 import com.handylab.ruto.ui.theme.WarmGrey400
 
