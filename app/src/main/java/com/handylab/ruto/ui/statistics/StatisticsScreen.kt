@@ -26,9 +26,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,7 +42,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,12 +62,12 @@ import com.handylab.ruto.ui.theme.Cream200
 import com.handylab.ruto.ui.theme.DarkCardSurface
 import com.handylab.ruto.ui.theme.DarkSurface
 import com.handylab.ruto.ui.theme.DarkWarmBrown
-
 import com.handylab.ruto.ui.theme.WarmBrown400
 import com.handylab.ruto.ui.theme.WarmBrown500
 import com.handylab.ruto.ui.theme.WarmGrey200
 import com.handylab.ruto.ui.theme.WarmGrey400
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,8 +86,12 @@ fun StatisticsScreen(
     val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
     val dividerColor = if (isDark) Color(0xFF3A3228) else WarmGrey200
 
-    LaunchedEffect(month, tz) {
-        vm.startObserving(month, tz)
+    val currentMonth = remember { YearMonth.now() }
+    var displayedMonth by remember { mutableStateOf(YearMonth.parse(month)) }
+    val canGoNext = displayedMonth < currentMonth
+
+    LaunchedEffect(displayedMonth, tz) {
+        vm.startObserving(displayedMonth.toString(), tz)
     }
 
     Scaffold(
@@ -89,13 +100,34 @@ fun StatisticsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "월간 완료 현황 ($month)",
+                        text = displayedMonth.toString(),
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 24.sp
                         ),
                         color = titleColor
                     )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { displayedMonth = displayedMonth.minusMonths(1) }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "이전 달",
+                            tint = titleColor
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = { displayedMonth = displayedMonth.plusMonths(1) },
+                        enabled = canGoNext
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "다음 달",
+                            tint = if (canGoNext) titleColor else titleColor.copy(alpha = 0.3f)
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = bgColor
