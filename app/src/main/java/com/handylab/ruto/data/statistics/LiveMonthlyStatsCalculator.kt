@@ -40,11 +40,10 @@ class LiveMonthlyStatsCalculator @Inject constructor(
         return if (uid != null) "user:$uid" else "guest:${ensureGuestId(secure)}"
     }
 
-    /** tz 기준 month("YYYY-MM")의 [from, toExclusive) 로컬 범위를 계산 */
-    private fun monthRange(tz: ZoneId, month: String): Pair<LocalDate, LocalDate> {
+    /** month("YYYY-MM")의 [from, toExclusive) 로컬 범위를 계산 */
+    private fun monthRange(month: String): Pair<LocalDate, LocalDate> {
         val start = LocalDate.parse("$month-01")
-        val endExclusive = start.plusMonths(1)
-        return start to endExclusive
+        return start to start.plusMonths(1)
     }
 
     /** 서버와 동일한 “해당 로컬 날짜에 활성인 루틴 수(total)” 규칙 */
@@ -63,7 +62,7 @@ class LiveMonthlyStatsCalculator @Inject constructor(
      * */
     fun observeMonthly(tz: String, month: String): Flow<StatisticsCompletionsResponse> {
         val zone = ZoneId.of(tz)
-        val (from, toEx) = monthRange(zone, month)
+        val (from, toEx) = monthRange(month)
         val ok = ownerKey()
         val days = ChronoUnit.DAYS.between(from, toEx).toInt()
 
@@ -120,7 +119,7 @@ class LiveMonthlyStatsCalculator @Inject constructor(
         }
 
         // 루틴별 0/1 days 배열
-        val routineIdToDays = routines.associate { it.id to IntArray(days) { 0 } }.toMutableMap()
+        val routineIdToDays = routines.associate { it.id to IntArray(days) }
         completes.forEach { row ->
             val i = idxByDate[row.date] ?: return@forEach
             if (row.completed) routineIdToDays[row.routineId]?.set(i, 1)

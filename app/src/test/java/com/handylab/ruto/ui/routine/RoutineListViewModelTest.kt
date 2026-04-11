@@ -1,9 +1,9 @@
 package com.handylab.ruto.ui.routine
 
 import app.cash.turbine.test
-import com.handylab.ruto.data.sync.CompleteQueue
 import com.handylab.ruto.domain.routine.RoutineCadence
 import com.handylab.ruto.domain.routine.RoutineRead
+import com.handylab.ruto.domain.routine.usecase.EnqueueCompleteUseCase
 import com.handylab.ruto.domain.routine.usecase.ObserveRoutineListUseCase
 import com.handylab.ruto.domain.routine.usecase.ObserveTodayCompletionIdsUseCase
 import com.handylab.ruto.domain.routine.usecase.RefreshRoutinesUseCase
@@ -36,7 +36,7 @@ class RoutineListViewModelTest {
     private lateinit var observeTodayCompletionIdsUseCase: ObserveTodayCompletionIdsUseCase
     private lateinit var refreshRoutinesUseCase: RefreshRoutinesUseCase
     private lateinit var setRoutineCompletionUseCase: SetRoutineCompletionUseCase
-    private lateinit var queue: CompleteQueue
+    private lateinit var enqueueCompleteUseCase: EnqueueCompleteUseCase
 
     private val routineListFlow = MutableStateFlow<List<RoutineRead>>(emptyList())
     private val completionIdsFlow = MutableStateFlow<Set<String>>(emptySet())
@@ -60,13 +60,13 @@ class RoutineListViewModelTest {
         observeTodayCompletionIdsUseCase = mockk()
         refreshRoutinesUseCase = mockk()
         setRoutineCompletionUseCase = mockk()
-        queue = mockk()
+        enqueueCompleteUseCase = mockk()
 
         every { observeRoutineListUseCase() } returns routineListFlow
         every { observeTodayCompletionIdsUseCase() } returns completionIdsFlow
         coEvery { refreshRoutinesUseCase() } returns Unit
         coEvery { setRoutineCompletionUseCase(any(), any()) } returns Unit
-        coEvery { queue.enqueue(any(), any()) } returns Unit
+        coEvery { enqueueCompleteUseCase(any(), any()) } returns Unit
     }
 
     @After
@@ -79,7 +79,7 @@ class RoutineListViewModelTest {
         observeTodayCompletionIdsUseCase = observeTodayCompletionIdsUseCase,
         refreshRoutinesUseCase = refreshRoutinesUseCase,
         setRoutineCompletionUseCase = setRoutineCompletionUseCase,
-        queue = queue
+        enqueueCompleteUseCase = enqueueCompleteUseCase,
     )
 
     // ─────────────────────────────────────────────
@@ -228,7 +228,7 @@ class RoutineListViewModelTest {
     }
 
     @Test
-    fun `toggleComplete - 완료 시 CompleteQueue에 enqueue한다`() = runTest {
+    fun `toggleComplete - 완료 시 EnqueueCompleteUseCase를 호출한다`() = runTest {
         val viewModel = createViewModel()
         routineListFlow.value = listOf(routine1)
         completionIdsFlow.value = emptySet()
@@ -238,11 +238,11 @@ class RoutineListViewModelTest {
         viewModel.toggleComplete(item)
         advanceUntilIdle()
 
-        coVerify(exactly = 1) { queue.enqueue(routineId = "r1", completedAt = any()) }
+        coVerify(exactly = 1) { enqueueCompleteUseCase(routineId = "r1", completedAt = any()) }
     }
 
     @Test
-    fun `toggleComplete - 완료 취소 시 CompleteQueue에 enqueue하지 않는다`() = runTest {
+    fun `toggleComplete - 완료 취소 시 EnqueueCompleteUseCase를 호출하지 않는다`() = runTest {
         val viewModel = createViewModel()
         routineListFlow.value = listOf(routine1)
         completionIdsFlow.value = setOf("r1")
@@ -252,7 +252,7 @@ class RoutineListViewModelTest {
         viewModel.toggleComplete(item)
         advanceUntilIdle()
 
-        coVerify(exactly = 0) { queue.enqueue(any(), any()) }
+        coVerify(exactly = 0) { enqueueCompleteUseCase(any(), any()) }
     }
 
     @Test

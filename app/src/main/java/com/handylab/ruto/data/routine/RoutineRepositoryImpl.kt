@@ -5,6 +5,7 @@ import androidx.annotation.RequiresApi
 import com.handylab.ruto.data.local.RoutineCompletionDao
 import com.handylab.ruto.data.local.RoutineCompletionEntity
 import com.handylab.ruto.data.local.routine.RoutineDao
+import com.handylab.ruto.data.sync.CompleteQueue
 import com.handylab.ruto.data.local.routine.toDomain
 import com.handylab.ruto.data.local.routine.toEntity
 import com.handylab.ruto.data.security.SecureStore
@@ -21,6 +22,7 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.TimeZone
@@ -35,6 +37,7 @@ class RoutineRepositoryImpl @Inject constructor(
     private val secure: SecureStore,
     private val completionDao: RoutineCompletionDao,
     private val routineDao: RoutineDao,
+    private val completeQueue: CompleteQueue,
 ) : RoutineRepository {
     private val dateFmt = DateTimeFormatter.ISO_LOCAL_DATE   // YYYY-MM-DD
 
@@ -151,5 +154,9 @@ class RoutineRepositoryImpl @Inject constructor(
             updatedAt = System.currentTimeMillis()
         )
         completionDao.upsert(entity)
+    }
+
+    override suspend fun enqueueComplete(routineId: String, completedAt: Instant) {
+        completeQueue.enqueue(routineId = routineId, completedAt = completedAt)
     }
 }

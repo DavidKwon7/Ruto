@@ -3,7 +3,6 @@ package com.handylab.ruto.ui.routine.edit
 import androidx.lifecycle.SavedStateHandle
 import com.handylab.ruto.domain.routine.RoutineCadence
 import com.handylab.ruto.domain.routine.RoutineRead
-import com.handylab.ruto.domain.routine.RoutineUpdateRequest
 import com.handylab.ruto.domain.routine.usecase.DeleteRoutineUseCase
 import com.handylab.ruto.domain.routine.usecase.FetchRoutineUseCase
 import com.handylab.ruto.domain.routine.usecase.UpdateRoutineUseCase
@@ -20,8 +19,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
