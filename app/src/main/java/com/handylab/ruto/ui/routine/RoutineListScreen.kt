@@ -3,7 +3,6 @@ package com.handylab.ruto.ui.routine
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +53,7 @@ import androidx.navigation.NavHostController
 import com.handylab.ruto.R
 import com.handylab.ruto.domain.routine.RoutineCadence
 import com.handylab.ruto.domain.routine.RoutineRead
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.handylab.ruto.ui.theme.Cream100
 import com.handylab.ruto.ui.theme.Cream200
 import com.handylab.ruto.ui.theme.DarkCardSurface
@@ -81,7 +81,7 @@ fun RoutineListScreen(
     val scope = rememberCoroutineScope()
     val ui by vm.uiState.collectAsStateWithLifecycle()
 
-    val bgColor = if (isSystemInDarkTheme()) DarkSurface else Cream100
+    val bgColor = MaterialTheme.colorScheme.background
 
     Scaffold(
         containerColor = bgColor,
@@ -94,7 +94,7 @@ fun RoutineListScreen(
                             fontWeight = FontWeight.Bold,
                             fontSize = 24.sp
                         ),
-                        color = if (isSystemInDarkTheme()) DarkWarmBrown else WarmBrown500
+                        color = MaterialTheme.colorScheme.primary
                     )
                 },
                 actions = {
@@ -102,7 +102,7 @@ fun RoutineListScreen(
                         Icon(
                             Icons.Default.Refresh,
                             contentDescription = "새로고침",
-                            tint = if (isSystemInDarkTheme()) DarkWarmBrown else WarmBrown400
+                            tint = MaterialTheme.colorScheme.secondary
                         )
                     }
                 },
@@ -233,17 +233,15 @@ fun RoutineCard(
     val cardBg = when {
         completed && isDark -> Color(0xFF2E3B2E)
         completed && !isDark -> Color(0xFFEAF3E8)
-        isDark -> DarkCardSurface
-        else -> Color(0xFFFAF5EE)
+        else -> MaterialTheme.colorScheme.surfaceVariant
     }
     val accentColor = MaterialTheme.colorScheme.tertiary
     val titleColor = when {
         completed && isDark -> Color(0xFF9ECFA0)
         completed && !isDark -> Color(0xFF4A7A4C)
-        isDark -> Color(0xFFECE0D4)
-        else -> WarmBrown500
+        else -> MaterialTheme.colorScheme.onSurface
     }
-    val subColor = if (isDark) WarmGrey400 else WarmGrey400
+    val subColor = WarmGrey400
 
     Box(
         modifier = modifier
@@ -302,7 +300,7 @@ fun RoutineCard(
                     Spacer(Modifier.height(4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         r.tags.take(3).forEach { tag ->
-                            TagChip(label = tag, isDark = isDark)
+                            TagChip(label = tag)
                         }
                     }
                 }
@@ -313,7 +311,7 @@ fun RoutineCard(
                 Icon(
                     Icons.Outlined.Settings,
                     contentDescription = "루틴 수정",
-                    tint = if (isDark) WarmGrey400 else WarmGrey400,
+                    tint = WarmGrey400,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -333,9 +331,9 @@ private fun CompletionDot(completed: Boolean, accentColor: Color) {
 }
 
 @Composable
-private fun TagChip(label: String, isDark: Boolean) {
-    val bgColor = if (isDark) Color(0xFF3A3228) else Cream200
-    val textColor = if (isDark) WarmGrey400 else WarmBrown400
+private fun TagChip(label: String) {
+    val bgColor = MaterialTheme.colorScheme.outline
+    val textColor = MaterialTheme.colorScheme.onSurfaceVariant
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
@@ -357,19 +355,18 @@ private fun TagChip(label: String, isDark: Boolean) {
 
 @Composable
 private fun EmptyRoutineHint(modifier: Modifier = Modifier) {
-    val isDark = isSystemInDarkTheme()
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isDark) DarkCardSurface else Color(0xFFFAF5EE))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = "아직 루틴이 없어요.\n+ 버튼으로 첫 루틴을 만들어보세요!",
             style = MaterialTheme.typography.bodyMedium,
-            color = if (isDark) WarmGrey400 else WarmGrey400,
+            color = WarmGrey400,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }

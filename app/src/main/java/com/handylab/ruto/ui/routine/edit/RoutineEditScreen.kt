@@ -2,7 +2,6 @@ package com.handylab.ruto.ui.routine.edit
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,12 +51,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.handylab.ruto.domain.routine.RoutineCadence
-import com.handylab.ruto.ui.theme.Cream100
-import com.handylab.ruto.ui.theme.DarkSurface
-import com.handylab.ruto.ui.theme.DarkWarmBrown
-
 import com.handylab.ruto.ui.theme.WarmBrown400
-import com.handylab.ruto.ui.theme.WarmBrown500
 import com.handylab.ruto.ui.theme.WarmGrey200
 import com.handylab.ruto.ui.theme.WarmGrey400
 import com.handylab.ruto.ui.util.DatePickerDialogM3
@@ -76,12 +70,10 @@ fun RoutineEditScreen(
     vm: RoutineEditViewModel = hiltViewModel()
 ) {
     val ui by vm.uiState.collectAsStateWithLifecycle()
-    val isDark = isSystemInDarkTheme()
-
-    val bgColor = if (isDark) DarkSurface else Cream100
-    val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
-    val accentColor = if (isDark) DarkWarmBrown else WarmBrown500
-    val fieldBorderColor = if (isDark) DarkWarmBrown else WarmBrown400
+    val bgColor = MaterialTheme.colorScheme.background
+    val titleColor = MaterialTheme.colorScheme.primary
+    val accentColor = MaterialTheme.colorScheme.primary
+    val fieldBorderColor = MaterialTheme.colorScheme.secondary
 
     val textFieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = accentColor,
@@ -89,8 +81,8 @@ fun RoutineEditScreen(
         focusedLabelColor = accentColor,
         unfocusedLabelColor = WarmGrey400,
         cursorColor = accentColor,
-        focusedTextColor = if (isDark) DarkWarmBrown else WarmBrown500,
-        unfocusedTextColor = if (isDark) DarkWarmBrown else WarmBrown500,
+        focusedTextColor = MaterialTheme.colorScheme.primary,
+        unfocusedTextColor = MaterialTheme.colorScheme.primary,
     )
 
     LaunchedEffect(ui.saved) {
@@ -119,7 +111,7 @@ fun RoutineEditScreen(
                         Icon(
                             Icons.Default.Delete,
                             contentDescription = "삭제",
-                            tint = if (isDark) DarkWarmBrown else WarmBrown400
+                            tint = MaterialTheme.colorScheme.secondary
                         )
                     }
                 },
@@ -207,7 +199,7 @@ fun RoutineEditScreen(
                                     Icon(
                                         Icons.Default.DateRange,
                                         contentDescription = "시작일 선택",
-                                        tint = if (isDark) DarkWarmBrown else WarmBrown400
+                                        tint = MaterialTheme.colorScheme.secondary
                                     )
                                 }
                             }
@@ -225,7 +217,7 @@ fun RoutineEditScreen(
                                     Icon(
                                         Icons.Default.DateRange,
                                         contentDescription = "종료일 선택",
-                                        tint = if (isDark) DarkWarmBrown else WarmBrown400
+                                        tint = MaterialTheme.colorScheme.secondary
                                     )
                                 }
                             }
@@ -263,7 +255,7 @@ fun RoutineEditScreen(
                         Text(
                             text = "알림 사용",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (isDark) DarkWarmBrown else WarmBrown500,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f)
                         )
                         Checkbox(
@@ -302,7 +294,7 @@ fun RoutineEditScreen(
                                         Icon(
                                             imageVector = Icons.Default.DateRange,
                                             contentDescription = "시간 선택",
-                                            tint = if (isDark) DarkWarmBrown else WarmBrown400
+                                            tint = MaterialTheme.colorScheme.secondary
                                         )
                                     }
                                 }
@@ -346,8 +338,8 @@ fun RoutineEditScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isDark) DarkWarmBrown else WarmBrown500,
-                            contentColor = Color.White,
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
                             disabledContainerColor = WarmGrey200,
                             disabledContentColor = WarmGrey400
                         )

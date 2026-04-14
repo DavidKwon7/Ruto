@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,11 +46,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.handylab.ruto.R
 import com.handylab.ruto.ui.event.UiEvent
-import com.handylab.ruto.ui.theme.Cream100
-import com.handylab.ruto.ui.theme.DarkSurface
-import com.handylab.ruto.ui.theme.DarkWarmBrown
-import com.handylab.ruto.ui.theme.WarmBrown400
-import com.handylab.ruto.ui.theme.WarmBrown500
 import kotlinx.coroutines.flow.collectLatest
 
 @SuppressLint("ContextCastToActivity")
@@ -64,10 +58,8 @@ fun LoginScreen(
     val uiState by vm.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val activity = LocalContext.current as? Activity
-    val isDark = isSystemInDarkTheme()
-
-    val bgColor = if (isDark) DarkSurface else Cream100
-    val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
+    val bgColor = MaterialTheme.colorScheme.background
+    val titleColor = MaterialTheme.colorScheme.primary
 
     LaunchedEffect(Unit) {
         vm.uiEvent.collectLatest { e ->
@@ -111,7 +103,7 @@ fun LoginScreen(
                 Text(
                     text = "계정을 선택해 로그인하세요",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (isDark) DarkWarmBrown else WarmBrown400
+                    color = MaterialTheme.colorScheme.secondary
                 )
                 Spacer(Modifier.height(32.dp))
 
@@ -142,7 +134,7 @@ fun LoginScreen(
                 )
                 CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center),
-                    color = if (isDark) DarkWarmBrown else WarmBrown400
+                    color = MaterialTheme.colorScheme.secondary
                 )
             }
         }

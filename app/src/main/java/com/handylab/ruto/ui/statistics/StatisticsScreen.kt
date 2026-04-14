@@ -4,7 +4,6 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,14 +56,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.handylab.ruto.domain.routine.HeatmapDay
-import com.handylab.ruto.ui.theme.Cream100
-import com.handylab.ruto.ui.theme.Cream200
-import com.handylab.ruto.ui.theme.DarkCardSurface
-import com.handylab.ruto.ui.theme.DarkSurface
-import com.handylab.ruto.ui.theme.DarkWarmBrown
 import com.handylab.ruto.ui.theme.WarmBrown400
-import com.handylab.ruto.ui.theme.WarmBrown500
-import com.handylab.ruto.ui.theme.WarmGrey200
 import com.handylab.ruto.ui.theme.WarmGrey400
 import java.time.LocalDate
 import java.time.YearMonth
@@ -80,11 +72,9 @@ fun StatisticsScreen(
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val tz = remember { ZoneId.systemDefault().id }
-    val isDark = isSystemInDarkTheme()
-
-    val bgColor = if (isDark) DarkSurface else Cream100
-    val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
-    val dividerColor = if (isDark) Color(0xFF3A3228) else WarmGrey200
+    val bgColor = MaterialTheme.colorScheme.background
+    val titleColor = MaterialTheme.colorScheme.primary
+    val dividerColor = MaterialTheme.colorScheme.outline
 
     val currentMonth = remember { YearMonth.now() }
     var displayedMonth by remember { mutableStateOf(YearMonth.parse(month)) }
@@ -163,7 +153,6 @@ fun StatisticsScreen(
                     item(key = "heatmap") {
                         HeatmapGrid(
                             heatmap = ui.heatmap,
-                            isDark = isDark,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 140.dp, max = 240.dp)
@@ -181,7 +170,6 @@ fun StatisticsScreen(
                             title = rd.name.ifBlank { "제목 없음" },
                             monthDays = ui.heatmap.size,
                             days = rd.days,
-                            isDark = isDark,
                             dividerColor = dividerColor
                         )
                     }
@@ -196,7 +184,6 @@ fun StatisticsScreen(
 @Composable
 private fun HeatmapGrid(
     heatmap: List<HeatmapDay>,
-    isDark: Boolean,
     modifier: Modifier = Modifier
 ) {
     val columns = 7
@@ -215,7 +202,7 @@ private fun HeatmapGrid(
         userScrollEnabled = false
     ) {
         items(heatmap.size) { idx ->
-            DayBox(heatmap[idx], isDark = isDark)
+            DayBox(heatmap[idx])
         }
         val remain = maxOf(rows * columns - heatmap.size, 0)
         if (remain > 0) {
@@ -225,11 +212,11 @@ private fun HeatmapGrid(
 }
 
 @Composable
-private fun DayBox(day: HeatmapDay, isDark: Boolean) {
-    val emptyBg = if (isDark) DarkCardSurface else Cream200
+private fun DayBox(day: HeatmapDay) {
+    val emptyBg = MaterialTheme.colorScheme.secondaryContainer
     val tertiary = MaterialTheme.colorScheme.tertiary
     val fill = heatmapColorForPercent(day.safePercent, baseColor = tertiary, emptyColor = emptyBg)
-    val textColor = if (isDark) WarmGrey400 else WarmBrown400
+    val textColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(
         modifier = Modifier
@@ -260,12 +247,11 @@ private fun RoutineRowItem(
     title: String,
     monthDays: Int,
     days: List<Int>,
-    isDark: Boolean,
     dividerColor: Color
 ) {
-    val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
+    val titleColor = MaterialTheme.colorScheme.primary
     val completedDotColor = MaterialTheme.colorScheme.tertiary
-    val emptyDotColor = if (isDark) DarkCardSurface else WarmGrey200
+    val emptyDotColor = MaterialTheme.colorScheme.secondaryContainer
 
     Column(Modifier.fillMaxWidth()) {
         Text(

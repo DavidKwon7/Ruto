@@ -7,7 +7,6 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,15 +58,6 @@ import com.handylab.ruto.ui.auth.AuthViewModel
 import com.handylab.ruto.ui.event.UiEvent
 import com.handylab.ruto.ui.setting.profile.AvatarImage
 import com.handylab.ruto.ui.state.UiState
-import com.handylab.ruto.ui.theme.Cream100
-import com.handylab.ruto.ui.theme.Cream200
-import com.handylab.ruto.ui.theme.DarkCardSurface
-import com.handylab.ruto.ui.theme.DarkSurface
-import com.handylab.ruto.ui.theme.DarkWarmBrown
-
-import com.handylab.ruto.ui.theme.WarmBrown400
-import com.handylab.ruto.ui.theme.WarmBrown500
-import com.handylab.ruto.ui.theme.WarmGrey200
 import com.handylab.ruto.ui.theme.WarmGrey400
 import com.handylab.ruto.util.getVersionName
 import kotlinx.coroutines.flow.collectLatest
@@ -91,9 +81,8 @@ fun SettingScreen(
         userId?.let { "avatar_${it}_v${profileUi.avatarVersion}" }
     }
 
-    val isDark = isSystemInDarkTheme()
-    val bgColor = if (isDark) DarkSurface else Cream100
-    val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
+    val bgColor = MaterialTheme.colorScheme.background
+    val titleColor = MaterialTheme.colorScheme.primary
 
     val context = LocalContext.current
     val grantedNow = remember {
@@ -166,7 +155,6 @@ fun SettingScreen(
             modifier = Modifier
                 .padding(paddingValues = pad)
                 .padding(horizontal = 16.dp),
-            isDark = isDark,
             authUi = authUi,
             pushUi = settingUi,
             themeMode = themeMode,
@@ -193,7 +181,6 @@ fun SettingScreen(
 @Composable
 private fun SettingContent(
     modifier: Modifier = Modifier,
-    isDark: Boolean,
     authUi: UiState,
     pushUi: PushUiState,
     themeMode: ThemeMode,
@@ -217,21 +204,20 @@ private fun SettingContent(
             ui = profileUi,
             avatarCacheKey = avatarCacheKey,
             isGuest = isGuest,
-            isDark = isDark,
             onClickEdit = onClickEditProfile
         )
         Spacer(Modifier.height(12.dp))
 
-        PushSettingSection(ui = pushUi, isDark = isDark, onToggle = onPushToggle)
+        PushSettingSection(ui = pushUi, onToggle = onPushToggle)
         Spacer(Modifier.height(12.dp))
 
-        ThemeSettingSection(themeMode = themeMode, isDark = isDark, onThemeChange = onThemeChange)
+        ThemeSettingSection(themeMode = themeMode, onThemeChange = onThemeChange)
         Spacer(Modifier.height(12.dp))
 
-        AppVersionSection(appVersion = appVersion, isDark = isDark)
+        AppVersionSection(appVersion = appVersion)
         Spacer(Modifier.height(12.dp))
 
-        LogoutSection(loading = authUi.loading, isDark = isDark, onSignOut = onSignOut)
+        LogoutSection(loading = authUi.loading, onSignOut = onSignOut)
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -241,16 +227,15 @@ private fun ProfileSummarySection(
     ui: ProfileUiState,
     avatarCacheKey: String?,
     isGuest: Boolean,
-    isDark: Boolean,
     onClickEdit: () -> Unit,
 ) {
-    SettingCard(isDark = isDark) {
+    SettingCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            SectionTitle(text = "프로필", isDark = isDark)
+            SectionTitle(text = "프로필")
             Spacer(Modifier.height(12.dp))
 
             Row(
@@ -274,7 +259,7 @@ private fun ProfileSummarySection(
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.SemiBold
                         ),
-                        color = if (isDark) DarkWarmBrown else WarmBrown500
+                        color = MaterialTheme.colorScheme.primary
                     )
                     if (isGuest) {
                         Spacer(Modifier.height(4.dp))
@@ -292,11 +277,11 @@ private fun ProfileSummarySection(
                     onClick = onClickEdit,
                     enabled = !isGuest,
                     colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = if (isDark) DarkWarmBrown else WarmBrown500
+                        contentColor = MaterialTheme.colorScheme.primary
                     ),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
-                        if (isDark) DarkWarmBrown else WarmBrown500
+                        MaterialTheme.colorScheme.primary
                     )
                 ) {
                     Text("수정하기")
@@ -307,8 +292,8 @@ private fun ProfileSummarySection(
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth(),
-                    color = if (isDark) DarkWarmBrown else WarmBrown400,
-                    trackColor = if (isDark) DarkCardSurface else Cream200
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.secondaryContainer
                 )
             }
 
@@ -327,10 +312,9 @@ private fun ProfileSummarySection(
 @Composable
 private fun PushSettingSection(
     ui: PushUiState,
-    isDark: Boolean,
     onToggle: (Boolean) -> Unit,
 ) {
-    SettingCard(isDark = isDark) {
+    SettingCard {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -339,7 +323,7 @@ private fun PushSettingSection(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
-                SectionTitle(text = "알림", isDark = isDark)
+                SectionTitle(text = "알림")
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = "푸시 알림 설정",
@@ -366,18 +350,17 @@ private fun PushSettingSection(
 @Composable
 private fun ThemeSettingSection(
     themeMode: ThemeMode,
-    isDark: Boolean,
     onThemeChange: (ThemeMode) -> Unit,
 ) {
-    val accentColor = if (isDark) DarkWarmBrown else WarmBrown500
+    val accentColor = MaterialTheme.colorScheme.primary
 
-    SettingCard(isDark = isDark) {
+    SettingCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            SectionTitle(text = "테마", isDark = isDark)
+            SectionTitle(text = "테마")
             Spacer(Modifier.height(2.dp))
             Text(
                 text = "앱 화면의 밝기 모드를 설정합니다.",
@@ -406,7 +389,7 @@ private fun ThemeSettingSection(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (isDark) DarkWarmBrown else WarmBrown500
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -415,8 +398,8 @@ private fun ThemeSettingSection(
 }
 
 @Composable
-private fun AppVersionSection(appVersion: String, isDark: Boolean) {
-    SettingCard(isDark = isDark) {
+private fun AppVersionSection(appVersion: String) {
+    SettingCard {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -424,7 +407,7 @@ private fun AppVersionSection(appVersion: String, isDark: Boolean) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SectionTitle(text = "앱 버전", isDark = isDark)
+            SectionTitle(text = "앱 버전")
             Text(
                 text = "v $appVersion",
                 style = MaterialTheme.typography.bodyMedium,
@@ -435,8 +418,8 @@ private fun AppVersionSection(appVersion: String, isDark: Boolean) {
 }
 
 @Composable
-private fun LogoutSection(loading: Boolean, isDark: Boolean, onSignOut: () -> Unit) {
-    val accentColor = if (isDark) DarkWarmBrown else WarmBrown500
+private fun LogoutSection(loading: Boolean, onSignOut: () -> Unit) {
+    val accentColor = MaterialTheme.colorScheme.primary
     OutlinedButton(
         modifier = Modifier.fillMaxWidth(),
         enabled = !loading,
@@ -455,11 +438,10 @@ private fun LogoutSection(loading: Boolean, isDark: Boolean, onSignOut: () -> Un
 
 @Composable
 fun SettingCard(
-    isDark: Boolean,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val cardBg = if (isDark) DarkCardSurface else Color(0xFFFAF5EE)
+    val cardBg = MaterialTheme.colorScheme.surfaceVariant
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -472,11 +454,11 @@ fun SettingCard(
 }
 
 @Composable
-private fun SectionTitle(text: String, isDark: Boolean) {
+private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-        color = if (isDark) DarkWarmBrown else WarmBrown500
+        color = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -486,5 +468,5 @@ fun WrappedContent(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    SettingCard(isDark = false, modifier = modifier) { content() }
+    SettingCard(modifier = modifier) { content() }
 }
