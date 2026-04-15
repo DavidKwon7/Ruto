@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -33,6 +34,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -70,6 +72,7 @@ fun RoutineEditScreen(
     vm: RoutineEditViewModel = hiltViewModel()
 ) {
     val ui by vm.uiState.collectAsStateWithLifecycle()
+    var showDeleteDialog by remember { mutableStateOf(false) }
     val bgColor = MaterialTheme.colorScheme.background
     val titleColor = MaterialTheme.colorScheme.primary
     val accentColor = MaterialTheme.colorScheme.primary
@@ -105,7 +108,7 @@ fun RoutineEditScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick = { vm.delete { navController.popBackStack() } },
+                        onClick = { showDeleteDialog = true },
                         enabled = !ui.saving
                     ) {
                         Icon(
@@ -119,6 +122,29 @@ fun RoutineEditScreen(
             )
         },
     ) { pad ->
+        if (showDeleteDialog) {
+            AlertDialog(
+                onDismissRequest = { showDeleteDialog = false },
+                title = { Text("루틴 삭제") },
+                text = { Text("삭제 시 해당 루틴 기록은 모두 삭제됩니다.") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showDeleteDialog = false
+                            vm.delete { navController.popBackStack() }
+                        }
+                    ) {
+                        Text("삭제", color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteDialog = false }) {
+                        Text("취소")
+                    }
+                }
+            )
+        }
+
         Box(Modifier.fillMaxSize().padding(pad)) {
             if (ui.loading) {
                 CircularProgressIndicator(
