@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,13 +24,6 @@ import androidx.navigation.NavHostController
 import com.handylab.ruto.auth.userIdOrNull
 import com.handylab.ruto.ui.auth.AuthViewModel
 import com.handylab.ruto.ui.setting.ProfileUiState
-import com.handylab.ruto.ui.theme.Cream100
-import com.handylab.ruto.ui.theme.Cream200
-import com.handylab.ruto.ui.theme.DarkCardSurface
-import com.handylab.ruto.ui.theme.DarkSurface
-import com.handylab.ruto.ui.theme.DarkWarmBrown
-import com.handylab.ruto.ui.theme.WarmBrown400
-import com.handylab.ruto.ui.theme.WarmBrown500
 import com.handylab.ruto.ui.theme.WarmGrey200
 import com.handylab.ruto.ui.theme.WarmGrey400
 
@@ -44,11 +36,9 @@ fun ProfileEditScreen(
 ) {
     val authState by authViewModel.authState.collectAsStateWithLifecycle()
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
-    val isDark = isSystemInDarkTheme()
-
-    val bgColor = if (isDark) DarkSurface else Cream100
-    val titleColor = if (isDark) DarkWarmBrown else WarmBrown500
-    val accentColor = if (isDark) DarkWarmBrown else WarmBrown500
+    val bgColor = MaterialTheme.colorScheme.background
+    val titleColor = MaterialTheme.colorScheme.primary
+    val accentColor = MaterialTheme.colorScheme.primary
 
     LaunchedEffect(ui.saved) {
         if (ui.saved) navController.popBackStack()
@@ -83,7 +73,7 @@ fun ProfileEditScreen(
                         Icon(
                             Icons.Default.ArrowBack,
                             contentDescription = "뒤로가기",
-                            tint = if (isDark) DarkWarmBrown else WarmBrown400
+                            tint = MaterialTheme.colorScheme.secondary
                         )
                     }
                 },
@@ -107,7 +97,6 @@ fun ProfileEditScreen(
             modifier = Modifier
                 .padding(pad)
                 .padding(16.dp),
-            isDark = isDark,
             ui = ui,
             avatarCacheKey = avatarCacheKey,
             onAvatarClick = { imagePickerLauncher.launch("image/*") },
@@ -120,15 +109,14 @@ fun ProfileEditScreen(
 @Composable
 private fun ProfileEditContent(
     modifier: Modifier = Modifier,
-    isDark: Boolean,
     ui: ProfileUiState,
     avatarCacheKey: String?,
     onAvatarClick: () -> Unit,
     onNicknameChange: (String) -> Unit,
     onClickSave: () -> Unit,
 ) {
-    val accentColor = if (isDark) DarkWarmBrown else WarmBrown500
-    val fieldBorderColor = if (isDark) DarkWarmBrown else WarmBrown400
+    val accentColor = MaterialTheme.colorScheme.primary
+    val fieldBorderColor = MaterialTheme.colorScheme.secondary
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -163,8 +151,8 @@ private fun ProfileEditContent(
                 focusedLabelColor = accentColor,
                 unfocusedLabelColor = WarmGrey400,
                 cursorColor = accentColor,
-                focusedTextColor = if (isDark) DarkWarmBrown else WarmBrown500,
-                unfocusedTextColor = if (isDark) DarkWarmBrown else WarmBrown500,
+                focusedTextColor = MaterialTheme.colorScheme.primary,
+                unfocusedTextColor = MaterialTheme.colorScheme.primary,
             )
         )
 
@@ -176,8 +164,8 @@ private fun ProfileEditContent(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = if (isDark) DarkWarmBrown else WarmBrown500,
-                contentColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 disabledContainerColor = WarmGrey200,
                 disabledContentColor = WarmGrey400
             )
@@ -198,8 +186,8 @@ private fun ProfileEditContent(
             Spacer(Modifier.height(8.dp))
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth(),
-                color = if (isDark) DarkWarmBrown else WarmBrown400,
-                trackColor = if (isDark) DarkCardSurface else Cream200
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.secondaryContainer
             )
         }
 

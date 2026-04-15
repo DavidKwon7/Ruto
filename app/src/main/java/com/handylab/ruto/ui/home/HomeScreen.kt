@@ -2,13 +2,13 @@ package com.handylab.ruto.ui.home
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.List
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -36,11 +36,6 @@ import com.handylab.ruto.ui.routine.edit.RoutineEditScreen
 import com.handylab.ruto.ui.setting.SettingScreen
 import com.handylab.ruto.ui.setting.profile.ProfileEditScreen
 import com.handylab.ruto.ui.statistics.StatisticsScreen
-import com.handylab.ruto.ui.theme.Cream100
-import com.handylab.ruto.ui.theme.DarkCardSurface
-import com.handylab.ruto.ui.theme.DarkSurface
-import com.handylab.ruto.ui.theme.DarkWarmBrown
-import com.handylab.ruto.ui.theme.WarmBrown500
 import com.handylab.ruto.ui.theme.WarmGrey400
 
 @Immutable
@@ -53,7 +48,6 @@ fun HomeScreen(
     navController: NavHostController,
     vm: AuthViewModel = hiltViewModel()
 ) {
-    val isDark = isSystemInDarkTheme()
     val tabsNav = rememberNavController()
     val items = listOf(
         BottomDest("tab/routineList", "루틴", Icons.Outlined.List),
@@ -66,13 +60,11 @@ fun HomeScreen(
 
     val ui by vm.uiState.collectAsStateWithLifecycle()
 
-    val navBgColor = if (isDark) DarkCardSurface else Cream100
-
     Scaffold(
-        containerColor = if (isDark) DarkSurface else Cream100,
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             NavigationBar(
-                containerColor = navBgColor,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 tonalElevation = androidx.compose.ui.unit.Dp.Unspecified
             ) {
                 items.forEach { dest ->
@@ -92,9 +84,9 @@ fun HomeScreen(
                         label = { Text(dest.label) },
                         alwaysShowLabel = false,
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = if (isDark) DarkWarmBrown else WarmBrown500,
-                            selectedTextColor = if (isDark) DarkWarmBrown else WarmBrown500,
-                            indicatorColor = if (isDark) DarkSurface else Cream100,
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.background,
                             unselectedIconColor = WarmGrey400,
                             unselectedTextColor = WarmGrey400,
                         )
